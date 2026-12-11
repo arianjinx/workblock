@@ -70,6 +70,27 @@ dependencies() {
   bun run lint:code >/dev/null || echo "setup: bun run lint:code failed; fix the lint, or check that its pinned canary downloaded" >&2
 }
 
+gitleaks_tool() {
+  local want=8.30.1 os arch sum work dest=/usr/local/bin
+  command -v gitleaks >/dev/null 2>&1 && [ "$(gitleaks version)" = "$want" ] && return
+  os=$(uname -s | tr '[:upper:]' '[:lower:]')
+  arch=$(uname -m)
+  case "$os/$arch" in
+    linux/x86_64) arch=x64 sum=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb ;;
+    linux/aarch64) arch=arm64 sum=e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080 ;;
+    darwin/x86_64) arch=x64 sum=dfe101a4db2255fc85120ac7f3d25e4342c3c20cf749f2c20a18081af1952709 ;;
+    darwin/arm64) arch=arm64 sum=b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5 ;;
+    *) echo "setup: no gitleaks $want build for $os/$arch" >&2 && return 1 ;;
+  esac
+  work=$(mktemp -d)
+  curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v$want/gitleaks_${want}_${os}_${arch}.tar.gz" -o "$work/gitleaks.tar.gz"
+  echo "$sum  $work/gitleaks.tar.gz" | sha256sum -c - >/dev/null 2>&1 || echo "$sum  $work/gitleaks.tar.gz" | shasum -a 256 -c - >/dev/null
+  tar -xzf "$work/gitleaks.tar.gz" -C "$work" gitleaks
+  if can_sudo; then sudo install -m 755 "$work/gitleaks" "$dest/gitleaks"; else dest="$HOME/.local/bin" && mkdir -p "$dest" && install -m 755 "$work/gitleaks" "$dest/gitleaks"; fi
+  rm -rf "$work"
+  echo "setup: gitleaks $want in $dest"
+}
+
 hooks() {
   git config core.hooksPath .githooks
 }
@@ -109,6 +130,7 @@ chrome_or_warn() {
 export PATH="/usr/local/bin:$PATH"
 step "bun $version and dependencies" dependencies
 step 'git hooks' hooks
+step 'gitleaks' gitleaks_tool
 step 'node 22 or later' node_runtime
 step 'xvfb' xvfb
 step 'chrome for testing' chrome_or_warn

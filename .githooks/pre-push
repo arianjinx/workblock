@@ -1,0 +1,17 @@
+#!/bin/sh
+cd "$(git rev-parse --show-toplevel)" || exit 1
+head=$(git rev-parse HEAD)
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = 0000000000000000000000000000000000000000 ] && continue
+  if [ "$local_sha" != "$head" ]; then
+    printf 'pre-push: %s is not HEAD, so the gate cannot check it. Check it out and push from there.\n' "$local_ref" >&2
+    exit 1
+  fi
+done
+if [ -n "$(git status --porcelain)" ]; then
+  printf 'pre-push: the tree has uncommitted changes, so the gate would not check what you push. Commit or stash them first.\n' >&2
+  exit 1
+fi
+stamp=$(git rev-parse --git-path gate-passed)
+[ "$(cat "$stamp" 2>/dev/null)" = "$head" ] && exit 0
+scripts/verify.sh </dev/null && printf '%s\n' "$head" > "$stamp"
