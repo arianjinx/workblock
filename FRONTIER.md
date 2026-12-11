@@ -2,15 +2,15 @@
 
 The current score for each rung, then the evidence for every step, newest first. FRONTIER.jsonl holds the same steps as one JSON line each, including rejected attempts.
 
-| Rung | Name | Score | Frontier | Commit |
-|---|---|---|---|---|
-| R0 | Gate | yes | yes | b6680e0 |
-| R1 | Schedule | 65/69 | 69/69 | aa8383c |
-| R2 | Flows | 11/23 | 23/23 | b6680e0 |
-| R3 | Device | 11/23, e2e passed | 23/23, e2e passes | b6680e0 |
-| R4 | UI rules | 5/8 | 8/8 | b6680e0 |
-| R5 | Taste | manual | the owner's yes | — |
-| R6 | Safari | 56/56 | 56/56 | aa8383c |
+| Rung | Name     | Score             | Frontier          | Commit  |
+| ---- | -------- | ----------------- | ----------------- | ------- |
+| R0   | Gate     | yes               | yes               | b6680e0 |
+| R1   | Schedule | 65/69             | 69/69             | aa8383c |
+| R2   | Flows    | 11/23             | 23/23             | b6680e0 |
+| R3   | Device   | 11/23, e2e passed | 23/23, e2e passes | b6680e0 |
+| R4   | UI rules | 5/8               | 8/8               | b6680e0 |
+| R5   | Taste    | manual            | the owner's yes   | —       |
+| R6   | Safari   | 56/56             | 56/56             | aa8383c |
 
 ## Speed
 
@@ -69,7 +69,41 @@ The baseline below names commit `aaaaaaa`, which is not a commit. This run re-me
 - Result:
 
 ```json
-{"commit":"aaaaaaa","machine":"cursor","unknown_deviations":[],"R0":{"score":"yes"},"R1":{"pass":61,"total":65,"first_fail":"parse-port: got [\"x.com:443\"], want [\"x.com\"]"},"R2":{"pass":11,"total":23,"first_fail":"subdomain: e2e.mjs does not mention \"a subdomain of a blocked site is blocked\" (www and a deeper subdomain of a listed site are blocked)"},"R3":{"score":"unmeasured","how":"SCORE_E2E=1 scripts/score (Chrome for Testing, xvfb when DISPLAY is unset; one run at a time, port 9333)"},"R4":{"pass":5,"total":8,"first_fail":"contrast-light-ink-soft: link and remaining time is 3.48:1, want at least 4.5:1","unmeasured":["options.html contrast: the page sets no background, and a headless load paints the body transparent, so contrast against the toolbar popup is not measured","options day toggles: options.js builds them and needs chrome.storage, so their hit size is not measured","blocked page link hit size: the link text is filled in at runtime","layout at 390px and 1280px, and Lighthouse: the pages are extension documents, and this meter does not score them"]},"R5":{"score":"manual","how":"the owner signs off on docs/screenshots and docs/demo-light.gif and docs/demo-dark.gif"}}
+{
+  "commit": "aaaaaaa",
+  "machine": "cursor",
+  "unknown_deviations": [],
+  "R0": { "score": "yes" },
+  "R1": {
+    "pass": 61,
+    "total": 65,
+    "first_fail": "parse-port: got [\"x.com:443\"], want [\"x.com\"]"
+  },
+  "R2": {
+    "pass": 11,
+    "total": 23,
+    "first_fail": "subdomain: e2e.mjs does not mention \"a subdomain of a blocked site is blocked\" (www and a deeper subdomain of a listed site are blocked)"
+  },
+  "R3": {
+    "score": "unmeasured",
+    "how": "SCORE_E2E=1 scripts/score (Chrome for Testing, xvfb when DISPLAY is unset; one run at a time, port 9333)"
+  },
+  "R4": {
+    "pass": 5,
+    "total": 8,
+    "first_fail": "contrast-light-ink-soft: link and remaining time is 3.48:1, want at least 4.5:1",
+    "unmeasured": [
+      "options.html contrast: the page sets no background, and a headless load paints the body transparent, so contrast against the toolbar popup is not measured",
+      "options day toggles: options.js builds them and needs chrome.storage, so their hit size is not measured",
+      "blocked page link hit size: the link text is filled in at runtime",
+      "layout at 390px and 1280px, and Lighthouse: the pages are extension documents, and this meter does not score them"
+    ]
+  },
+  "R5": {
+    "score": "manual",
+    "how": "the owner signs off on docs/screenshots and docs/demo-light.gif and docs/demo-dark.gif"
+  }
+}
 ```
 
 - R1 failures, from `scripts/score --all`: `parse-port` kept `x.com:443`, `parse-query` kept `news.ycombinator.com?p=1`, `parse-hash` kept `x.com#top`, `parse-userinfo` kept `user:pass@x.com`. The README says a pasted URL keeps only the domain.

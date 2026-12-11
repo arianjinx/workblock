@@ -68,14 +68,14 @@ To update, run `git pull` in the folder and click reload on the extension's card
 
 ### Why each permission
 
-| Permission | Why Workblock needs it |
-| --- | --- |
-| `declarativeNetRequest` | Install and remove the block rules. |
-| `declarativeNetRequestWithHostAccess` | Let Safari redirect a visit to a blocked site to the blocked page. Chrome and Brave block instead and never use it. |
-| `alarms` | Wake the service worker once a minute to check the clock. |
-| `storage` | Keep your sites, hours, and days in `chrome.storage.sync`. |
-| `tabs` | Find tabs on a blocked site and move them to the blocked page. |
-| `browsingData` | Remove service workers that would serve a blocked site from cache. Safari has no such API, so Workblock skips it there. |
+| Permission                            | Why Workblock needs it                                                                                                  |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `declarativeNetRequest`               | Install and remove the block rules.                                                                                     |
+| `declarativeNetRequestWithHostAccess` | Let Safari redirect a visit to a blocked site to the blocked page. Chrome and Brave block instead and never use it.     |
+| `alarms`                              | Wake the service worker once a minute to check the clock.                                                               |
+| `storage`                             | Keep your sites, hours, and days in `chrome.storage.sync`.                                                              |
+| `tabs`                                | Find tabs on a blocked site and move them to the blocked page.                                                          |
+| `browsingData`                        | Remove service workers that would serve a blocked site from cache. Safari has no such API, so Workblock skips it there. |
 
 The manifest also lists every site under `optional_host_permissions`. Chrome and Brave never ask for it. Safari hides a tab's address without it and redirects only with it, so on Safari, **Save** asks for access to your blocked sites and nothing else. `web_accessible_resources` lists `blocked.html`, so a redirected visit may open it.
 
@@ -83,11 +83,11 @@ The manifest also lists every site under `optional_host_permissions`. Chrome and
 
 Every setting has a default, so Workblock works from the first run.
 
-| Setting | Default | What it does |
-| --- | --- | --- |
+| Setting       | Default            | What it does                                                                                                                         |
+| ------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Blocked sites | the 10 sites below | One domain per line. `x.com` also blocks every subdomain. A pasted URL keeps only the domain. Lines that start with `#` are skipped. |
-| Hours | 9 to 17 | Whole hours in local time. The start hour is inclusive and the end hour is exclusive, so 9 to 17 blocks from 09:00 through 16:59. |
-| Days | Monday to Friday | The same window on each ticked day. |
+| Hours         | 9 to 17            | Whole hours in local time. The start hour is inclusive and the end hour is exclusive, so 9 to 17 blocks from 09:00 through 16:59.    |
+| Days          | Monday to Friday   | The same window on each ticked day.                                                                                                  |
 
 The defaults are 09:00 to 17:00, Monday to Friday: `x.com`, `twitter.com`, `facebook.com`, `instagram.com`, `threads.net`, `tiktok.com`, `reddit.com`, `youtube.com`, `linkedin.com`, and `news.ycombinator.com`. The badge reads `ON` while a block is active.
 
@@ -141,12 +141,12 @@ The Safari rung reads `scripts/safari-compat.json`, a slice of MDN's browser com
 
 With no path, `bun run e2e` starts Brave from its macOS install path. `bun run demo` rewrites the GIFs and screenshots in `docs/`, and needs `ffmpeg` and ImageMagick 7.
 
-| Variable | Default | What it does |
-| --- | --- | --- |
-| `SCORE_E2E` | unset | Set to `1` to make `scripts/score` run the browser test. |
-| `SCORE_CHROME` | the newest Chrome for Testing it finds | The browser `scripts/score` uses for the browser test. |
-| `WORKBLOCK_CDP_PORT` | `9333` | The debugging port for `bun run e2e` and `bun run demo`. `scripts/score` picks a free one. |
-| `GH_TOKEN` | the token from `gh auth token` | Used by `bun run prune` and `bun run ship`. Never print it. |
+| Variable             | Default                                | What it does                                                                               |
+| -------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `SCORE_E2E`          | unset                                  | Set to `1` to make `scripts/score` run the browser test.                                   |
+| `SCORE_CHROME`       | the newest Chrome for Testing it finds | The browser `scripts/score` uses for the browser test.                                     |
+| `WORKBLOCK_CDP_PORT` | `9333`                                 | The debugging port for `bun run e2e` and `bun run demo`. `scripts/score` picks a free one. |
+| `GH_TOKEN`           | the token from `gh auth token`         | Used by `bun run prune` and `bun run ship`. Never print it.                                |
 
 `bun run ship` pushes a branch, merges its pull request into `main`, then deletes merged worktrees and branches. `bun run prune` does only the deleting.
 
@@ -154,20 +154,20 @@ With no path, `bun run e2e` starts Brave from its macOS install path. `bun run d
 
 The repository is flat.
 
-| Path | What it holds |
-| --- | --- |
-| `manifest.json` | The extension's manifest. |
-| `schedule.js` | The defaults, the hour check, the rules, and the site parser. It uses no browser APIs. |
-| `background.js` | The service worker: the clock, the rules, and the badge, shared by every browser. |
-| `chrome-blocking.js` | Chrome and Brave: block rules, moving a tab that starts loading a blocked site, and cache clean-up. |
-| `safari-blocking.js` | Safari: redirect rules for the sites you allowed and block rules for the rest. |
-| `tabs.js` | Moving open tabs to the blocked page, shared by every browser. |
-| `options.html`, `options.js` | The popup and the options page. |
-| `blocked.html`, `blocked.js` | The blocked page and the return to the original link. |
-| `e2e.mjs`, `cdp.mjs` | The browser test, driven over the Chrome DevTools Protocol. |
-| `demo.mjs` | Records `docs/demo-light.gif`, `docs/demo-dark.gif`, and `docs/screenshots/`. |
-| `scripts/` | The gate (`verify.sh`, `rules.mjs`), the meter (`score`, `score.mjs`), and the Safari support table (`safari-compat.json`, written by `safari-compat.mjs`). |
-| `prune.mjs`, `ship.mjs` | The merge and clean-up helpers. |
+| Path                         | What it holds                                                                                                                                               |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `manifest.json`              | The extension's manifest.                                                                                                                                   |
+| `schedule.js`                | The defaults, the hour check, the rules, and the site parser. It uses no browser APIs.                                                                      |
+| `background.js`              | The service worker: the clock, the rules, and the badge, shared by every browser.                                                                           |
+| `chrome-blocking.js`         | Chrome and Brave: block rules, moving a tab that starts loading a blocked site, and cache clean-up.                                                         |
+| `safari-blocking.js`         | Safari: redirect rules for the sites you allowed and block rules for the rest.                                                                              |
+| `tabs.js`                    | Moving open tabs to the blocked page, shared by every browser.                                                                                              |
+| `options.html`, `options.js` | The popup and the options page.                                                                                                                             |
+| `blocked.html`, `blocked.js` | The blocked page and the return to the original link.                                                                                                       |
+| `e2e.mjs`, `cdp.mjs`         | The browser test, driven over the Chrome DevTools Protocol.                                                                                                 |
+| `demo.mjs`                   | Records `docs/demo-light.gif`, `docs/demo-dark.gif`, and `docs/screenshots/`.                                                                               |
+| `scripts/`                   | The gate (`verify.sh`, `rules.mjs`), the meter (`score`, `score.mjs`), and the Safari support table (`safari-compat.json`, written by `safari-compat.mjs`). |
+| `prune.mjs`, `ship.mjs`      | The merge and clean-up helpers.                                                                                                                             |
 
 ## Contributing
 

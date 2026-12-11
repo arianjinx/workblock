@@ -23,15 +23,15 @@ Log a rejected attempt too, with `"accepted": false` and the numbers, so no one 
 
 Give each agent one group, and never two agents one group. The repo is flat, so a group is a set of files.
 
-| Files | Rungs it moves |
-|---|---|
-| `schedule.js` | R1 |
-| `background.js`, `tabs.js` | the clock, the badge, the rule install, moving open tabs, and the shared R6 guards |
-| `chrome-blocking.js` | Chrome and Brave: the block, the bounce, the purge, cookies, subdomains, a site that is not listed |
-| `safari-blocking.js` | Safari: the redirect and block rules |
-| `blocked.html`, `blocked.js` | the blocked page, and R4 contrast |
-| `options.html`, `options.js` | the popup, R4 tap targets, and R6 Safari host access |
-| `e2e.mjs`, `cdp.mjs` | R2 and R3. This group adds the flow. It asks the owner of a file before changing behavior there. |
+| Files                                                | Rungs it moves                                                                                                                                                                                                  |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schedule.js`                                        | R1                                                                                                                                                                                                              |
+| `background.js`, `tabs.js`                           | the clock, the badge, the rule install, moving open tabs, and the shared R6 guards                                                                                                                              |
+| `chrome-blocking.js`                                 | Chrome and Brave: the block, the bounce, the purge, cookies, subdomains, a site that is not listed                                                                                                              |
+| `safari-blocking.js`                                 | Safari: the redirect and block rules                                                                                                                                                                            |
+| `blocked.html`, `blocked.js`                         | the blocked page, and R4 contrast                                                                                                                                                                               |
+| `options.html`, `options.js`                         | the popup, R4 tap targets, and R6 Safari host access                                                                                                                                                            |
+| `e2e.mjs`, `cdp.mjs`                                 | R2 and R3. This group adds the flow. It asks the owner of a file before changing behavior there.                                                                                                                |
 | `README.md`, `manifest.json`, `scripts/`, `.agents/` | the lead, and R6 manifest keys and the Safari snapshot `scripts/safari-compat.json`. The README is the spec and `scripts/` is the meter and the gate, so only the owner changes a promise or an expected value. |
 
 `scripts/score.mjs` is the meter. Nobody edits an expected value or a flow phrase to make a score go up. Everyone may append `FRONTIER.md` and `FRONTIER.jsonl`. On a conflict in `FRONTIER.jsonl`, keep both sides. `.gitattributes` marks that file `merge=union`.

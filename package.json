@@ -1,18 +1,18 @@
 {
-	"name": "workblock",
-	"version": "1.0.0",
-	"description": "Brave, Chrome and Safari extension that blocks distracting sites during your work hours, with no account or server.",
-	"license": "MIT",
-	"private": true,
-	"type": "module",
-	"packageManager": "bun@1.4.5",
-	"scripts": {
-		"prepare": "git config core.hooksPath .githooks || true",
-		"test": "node prune.test.mjs",
-		"e2e": "node e2e.mjs",
-		"demo": "node demo.mjs",
-		"prune": "node prune.mjs",
-		"ship": "node ship.mjs"
-	},
-	"trustedDependencies": []
+  "name": "workblock",
+  "version": "1.0.0",
+  "description": "Brave, Chrome and Safari extension that blocks distracting sites during your work hours, with no account or server.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "test": "node prune.test.mjs",
+    "e2e": "node e2e.mjs",
+    "demo": "node demo.mjs",
+    "prune": "node prune.mjs",
+    "ship": "node ship.mjs"
+  },
+  "trustedDependencies": []
 }

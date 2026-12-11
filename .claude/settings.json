@@ -1,9 +1,6 @@
 {
   "permissions": {
-    "allow": [
-      "Bash(bun run ship)",
-      "Bash(bun run prune)"
-    ]
+    "allow": ["Bash(bun run ship)", "Bash(bun run prune)"]
   },
   "hooks": {
     "SessionStart": [
