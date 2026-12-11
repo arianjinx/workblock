@@ -13,6 +13,12 @@ step() {
   echo "<== $name ($((SECONDS - start))s)"
 }
 
+version=$(sed -n 's/^[[:space:]]*"packageManager":[[:space:]]*"bun@\([^"]*\)".*/\1/p' package.json | head -n 1)
+if [ -z "$version" ]; then
+  echo 'setup: package.json has no "packageManager": "bun@<version>"' >&2
+  exit 1
+fi
+
 can_sudo() { command -v sudo >/dev/null 2>&1 && sudo -n true >/dev/null 2>&1; }
 
 node_runtime() {
@@ -37,6 +43,36 @@ node_runtime() {
   hash -r
 }
 
+pinned_bun() {
+  local bin
+  for bin in "$(command -v bun || true)" /usr/local/bin/bun "$HOME/.bun/bin/bun"; do
+    if [ -x "$bin" ] && [ "$("$bin" --version)" = "$version" ]; then
+      echo "$bin"
+      return
+    fi
+  done
+  return 1
+}
+
+install_bun() {
+  if can_sudo; then
+    curl -fsSL https://bun.sh/install | sudo env BUN_INSTALL=/usr/local bash -s "bun-v$version"
+  else
+    curl -fsSL https://bun.sh/install | bash -s "bun-v$version"
+  fi
+}
+
+dependencies() {
+  local bin
+  bin=$(pinned_bun) || { install_bun && bin=$(pinned_bun); } || { echo "setup: could not install bun $version" >&2 && return 1; }
+  export PATH="$(dirname "$bin"):$PATH"
+  bun install --frozen-lockfile
+}
+
+hooks() {
+  git config core.hooksPath .githooks
+}
+
 xvfb() {
   command -v xvfb-run >/dev/null 2>&1 && return
   can_sudo || { echo "setup: xvfb-run is missing and sudo is unavailable" >&2 && return 1; }
@@ -46,9 +82,9 @@ xvfb() {
 
 chrome() {
   local path
-  path=$(npx -y @puppeteer/browsers@3.2.4 install chrome@stable --path "$browsers" --format '{{path}}' | tail -n1)
+  path=$(bun x @puppeteer/browsers@3.2.4 install chrome@stable --path "$browsers" --format '{{path}}' | tail -n1)
   if ! "$path" --version >/dev/null 2>&1 && can_sudo; then
-    sudo env "PATH=$PATH" npx -y @puppeteer/browsers@3.2.4 install chrome@stable --path "$browsers" --install-deps >/dev/null
+    sudo env "PATH=$PATH" bun x @puppeteer/browsers@3.2.4 install chrome@stable --path "$browsers" --install-deps >/dev/null
   fi
   "$path" --version
   local userns=/proc/sys/kernel/apparmor_restrict_unprivileged_userns
@@ -62,15 +98,17 @@ demo_tools() {
   can_sudo || { echo "setup: ffmpeg or magick is missing and sudo is unavailable" >&2 && return 1; }
   sudo apt-get update
   sudo apt-get install -y --no-install-recommends ffmpeg imagemagick
-  command -v magick >/dev/null 2>&1 || { echo "setup: the imagemagick package has no magick command, so npm run demo needs ImageMagick 7" >&2 && return 1; }
+  command -v magick >/dev/null 2>&1 || { echo "setup: the imagemagick package has no magick command, so bun run demo needs ImageMagick 7" >&2 && return 1; }
 }
 
 chrome_or_warn() {
-  chrome || echo "setup: no Chrome for Testing yet, so npm run e2e needs a Chromium path" >&2
+  chrome || echo "setup: no Chrome for Testing yet, so bun run e2e needs a Chromium path" >&2
 }
 
 export PATH="/usr/local/bin:$PATH"
+step "bun $version and dependencies" dependencies
+step 'git hooks' hooks
 step 'node 22 or later' node_runtime
 step 'xvfb' xvfb
 step 'chrome for testing' chrome_or_warn
-step 'ffmpeg and imagemagick for demo' demo_tools || echo "setup: npm run demo needs ffmpeg and magick" >&2
+step 'ffmpeg and imagemagick for demo' demo_tools || echo "setup: bun run demo needs ffmpeg and magick" >&2

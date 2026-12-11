@@ -1,8 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm run ship)",
-      "Bash(npm run prune)"
+      "Bash(bun run ship)",
+      "Bash(bun run prune)"
     ]
   },
   "hooks": {

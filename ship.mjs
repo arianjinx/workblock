@@ -33,7 +33,7 @@ if (!shipped) {
 		}
 	}
 
-	if (spawnSync("npm", ["test"], { stdio: "inherit" }).status !== 0) fail("npm test failed, fix it and run ship again");
+	if (spawnSync("bun", ["run", "test"], { stdio: "inherit" }).status !== 0) fail("bun run test failed, fix it and run ship again");
 
 	if (spawnSync("git", ["push", "--quiet", "-u", "origin", "HEAD"], { stdio: "inherit" }).status !== 0) fail("push failed");
 

@@ -1,0 +1,6 @@
+[fmt]
+sortImports = true
+
+[install]
+exact = true
+minimumReleaseAge = 259200

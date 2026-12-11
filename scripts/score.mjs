@@ -339,8 +339,8 @@ function device(source, dropped) {
 	const options = { cwd: root, encoding: "utf8", timeout: 180000, env };
 	const xvfb = process.platform === "linux" && !process.env.DISPLAY;
 	const run = xvfb
-		? spawnSync("xvfb-run", ["-a", "npm", "run", "e2e", "--", chrome], options)
-		: spawnSync("npm", ["run", "e2e", "--", chrome], options);
+		? spawnSync("xvfb-run", ["-a", "bun", "run", "e2e", "--", chrome], options)
+		: spawnSync("bun", ["run", "e2e", "--", chrome], options);
 	if (run.error) return { score: "error", first_fail: run.error.message, how };
 	const text = `${run.stdout}\n${run.stderr}`;
 	const exitOk = run.status === 0;

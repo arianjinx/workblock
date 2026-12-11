@@ -5,12 +5,14 @@
 	"license": "MIT",
 	"private": true,
 	"type": "module",
+	"packageManager": "bun@1.4.5",
 	"scripts": {
-		"prepare": "git config core.hooksPath .githooks",
+		"prepare": "git config core.hooksPath .githooks || true",
 		"test": "node prune.test.mjs",
 		"e2e": "node e2e.mjs",
 		"demo": "node demo.mjs",
 		"prune": "node prune.mjs",
 		"ship": "node ship.mjs"
-	}
+	},
+	"trustedDependencies": []
 }

@@ -77,7 +77,6 @@ function kind(file, text) {
 		file.endsWith(".yml") ||
 		file.endsWith(".yaml") ||
 		file.endsWith(".toml") ||
-		file === ".npmrc" ||
 		text.startsWith("#!")
 	) {
 		return "shell";
@@ -145,15 +144,24 @@ function exactDependencies() {
 }
 
 function installPolicy() {
-	if (!existsSync(join(root, "package-lock.json"))) broken.push("package-lock.json: missing");
-	const npmrcPath = join(root, ".npmrc");
-	const npmrc = existsSync(npmrcPath) ? readFileSync(npmrcPath, "utf8") : "";
-	if (!npmrc.split("\n").some((line) => line.trim() === "ignore-scripts=true")) {
-		broken.push(".npmrc: ignore-scripts=true is required");
+	for (const npmFile of ["package-lock.json", ".npmrc"]) {
+		if (existsSync(join(root, npmFile))) broken.push(`${npmFile}: Bun only; bun.lock and bunfig.toml replace it`);
+	}
+	const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+	if (!/^bun@\d+\.\d+\.\d+$/.test(pkg.packageManager ?? "")) {
+		broken.push('package.json: packageManager must be "bun@<exact version>"');
+	}
+	if (!Array.isArray(pkg.trustedDependencies)) {
+		broken.push("package.json: trustedDependencies must be an array, [] when nothing needs an install script");
+	}
+	const bunfigPath = join(root, "bunfig.toml");
+	const bunfig = existsSync(bunfigPath) ? readFileSync(bunfigPath, "utf8") : "";
+	for (const setting of ["exact = true", "minimumReleaseAge = 259200"]) {
+		if (!bunfig.split("\n").some((line) => line.trim() === setting)) broken.push(`bunfig.toml: [install] needs ${setting}`);
 	}
 	const verify = readFileSync(join(root, "scripts/verify.sh"), "utf8");
-	if (!verify.includes("npm ci") || !verify.includes("--ignore-scripts")) {
-		broken.push("scripts/verify.sh: install with npm ci --ignore-scripts");
+	if (!verify.includes("bun install --frozen-lockfile --offline")) {
+		broken.push("scripts/verify.sh: install with bun install --frozen-lockfile --offline");
 	}
 }
 
@@ -176,7 +184,7 @@ function runnerPins() {
 	for (const file of files) {
 		if (!/\.(mjs|js|sh|ya?ml)$/.test(file) && file !== ".agents/setup" && file !== "package.json") continue;
 		const text = readFileSync(join(root, file), "utf8");
-		for (const match of text.matchAll(/\b(?:bunx|npx(?:\s+-y)?)\s+(?:--\S+\s+)*["']?([@\w./$-]+)/g)) {
+		for (const match of text.matchAll(/\b(?:bunx|bun\s+x|npx(?:\s+-y)?)\s+(?:--\S+\s+)*["']?([@\w./$-]+)/g)) {
 			const name = match[1];
 			const at = name.lastIndexOf("@");
 			const version = at > 0 ? name.slice(at + 1) : "";

@@ -115,9 +115,9 @@ The block itself differs by browser:
 
 There is no build. The folder is the extension, so reload its card after an edit.
 
-You need Node 22 or later. The browser test also needs Chrome for Testing, because branded Chrome 137 and later ignores `--load-extension`. On Linux, `bash .agents/setup` installs what is missing: Node, Chrome for Testing, `xvfb`, `ffmpeg`, and ImageMagick.
+You need Bun and Node 22 or later. The browser test also needs Chrome for Testing, because branded Chrome 137 and later ignores `--load-extension`. On Linux, `bash .agents/setup` installs what is missing: the pinned Bun, Node, Chrome for Testing, `xvfb`, `ffmpeg`, and ImageMagick.
 
-Run the gate before every push. It installs from the lockfile offline, checks the repository's rules, parses every script, and runs `npm test`:
+Run the gate before every push. It installs from the lockfile offline, checks the repository's rules, parses every script, and runs `bun run test`:
 
 ```sh
 scripts/verify.sh
@@ -133,22 +133,22 @@ SCORE_E2E=1 scripts/score
 Run the browser test or record the demo on their own:
 
 ```sh
-npm run e2e -- "/path/to/Google Chrome for Testing"
-npm run demo
+bun run e2e -- "/path/to/Google Chrome for Testing"
+bun run demo
 ```
 
 The Safari rung reads `scripts/safari-compat.json`, a slice of MDN's browser compatibility data. To refresh it, download `data.json` from the `@mdn/browser-compat-data` package and run `node scripts/safari-compat.mjs /path/to/data.json`. Nothing tests Workblock inside Safari itself, so try a Safari change on a Mac and a phone by hand.
 
-With no path, `npm run e2e` starts Brave from its macOS install path. `npm run demo` rewrites the GIFs and screenshots in `docs/`, and needs `ffmpeg` and ImageMagick 7.
+With no path, `bun run e2e` starts Brave from its macOS install path. `bun run demo` rewrites the GIFs and screenshots in `docs/`, and needs `ffmpeg` and ImageMagick 7.
 
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `SCORE_E2E` | unset | Set to `1` to make `scripts/score` run the browser test. |
 | `SCORE_CHROME` | the newest Chrome for Testing it finds | The browser `scripts/score` uses for the browser test. |
-| `WORKBLOCK_CDP_PORT` | `9333` | The debugging port for `npm run e2e` and `npm run demo`. `scripts/score` picks a free one. |
-| `GH_TOKEN` | the token from `gh auth token` | Used by `npm run prune` and `npm run ship`. Never print it. |
+| `WORKBLOCK_CDP_PORT` | `9333` | The debugging port for `bun run e2e` and `bun run demo`. `scripts/score` picks a free one. |
+| `GH_TOKEN` | the token from `gh auth token` | Used by `bun run prune` and `bun run ship`. Never print it. |
 
-`npm run ship` pushes a branch, merges its pull request into `main`, then deletes merged worktrees and branches. `npm run prune` does only the deleting.
+`bun run ship` pushes a branch, merges its pull request into `main`, then deletes merged worktrees and branches. `bun run prune` does only the deleting.
 
 ## Project structure
 
