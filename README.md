@@ -1,15 +1,15 @@
 # Workblock
 
-A Brave, Chrome and Safari extension that blocks distracting sites during your working hours, on a computer, an iPhone or an iPad.
+Brave, Chrome and Safari extension that blocks distracting sites during your work hours, with no account or server.
 
-**Status:** In use. It is not on the Chrome Web Store or the App Store, so you load it from a clone. Public repository with one owner.
+Status: in use, on a computer, an iPhone or an iPad. It is not on the Chrome Web Store or the App Store, so you load it from a clone. The repository is public and has one owner.
 
 <picture>
 	<source media="(prefers-color-scheme: dark)" srcset="docs/demo-dark.gif" />
 	<img src="docs/demo-light.gif" width="100%" alt="Workblock in a real browser. The settings popup reads Blocking now. A tab on the Hacker News guidelines moves to a blocked page that names the site and the time the block ends. A new visit to youtube.com lands on the same page. When the block ends, the first tab goes back to the Hacker News guidelines by itself." />
 </picture>
 
-Outside those hours it stays out of the way. There is no sudo, no daemon, no account, and no server. It reads the computer's clock and turns a set of `declarativeNetRequest` rules on and off.
+Outside those hours it stays out of the way. It needs no sudo and no daemon. It reads the device's clock and turns a set of `declarativeNetRequest` rules on and off.
 
 ## Quick start
 
@@ -79,26 +79,6 @@ To update, run `git pull` in the folder and click reload on the extension's card
 
 The manifest also lists every site under `optional_host_permissions`. Chrome and Brave never ask for it. Safari hides a tab's address without it and redirects only with it, so on Safari, **Save** asks for access to your blocked sites and nothing else. `web_accessible_resources` lists `blocked.html`, so a redirected visit may open it.
 
-## How it works
-
-The popup saves settings to `chrome.storage.sync`. The service worker reads them every minute and on every change, then turns the block rules on or off and moves open tabs to the blocked page.
-
-The block itself differs by browser:
-
-- Chrome and Brave get one block rule per site. When a tab starts loading a blocked site, the service worker moves it to the blocked page.
-- Safari gets one redirect rule per site you allowed, which sends the visit straight to the blocked page, and one block rule per site you did not. The service worker never watches tab loads on Safari. Safari reports a tab's earlier address while the tab is moving, and moving it again on that report kept Safari busy until it stopped responding.
-
-## Known limits
-
-- Untick today, or disable the extension, and the block stops. This stops idle drift.
-- One window, in whole hours. A window that wraps past midnight blocks nothing.
-- The alarm can lag a block by up to a minute.
-- This browser profile only.
-- During a block, service workers and cache storage for blocked sites are cleared. Cookies stay.
-- On Safari, service workers and cache storage are not cleared, the settings stay on one device, and the badge keeps Safari's own color.
-- On Safari, an open tab moves to the blocked page only on a site you let Workblock read. Without that access, a new visit shows a blank page instead. Access you allowed for one day ends, and then the site gets the blank page until you allow it again.
-- On an iPhone or iPad, Workblock blocks only in Safari, not in other browsers or in apps that show web pages. In Private Browsing it runs only if you allow it there. iOS can stop the service worker, so a block may start or end late.
-
 ## Configuration
 
 Every setting has a default, so Workblock works from the first run.
@@ -110,6 +90,26 @@ Every setting has a default, so Workblock works from the first run.
 | Days | Monday to Friday | The same window on each ticked day. |
 
 The defaults are 09:00 to 17:00, Monday to Friday: `x.com`, `twitter.com`, `facebook.com`, `instagram.com`, `threads.net`, `tiktok.com`, `reddit.com`, `youtube.com`, `linkedin.com`, and `news.ycombinator.com`. The badge reads `ON` while a block is active.
+
+## How it works
+
+The popup saves settings to `chrome.storage.sync`. The service worker reads them every minute and on every change, then turns the block rules on or off and moves open tabs to the blocked page.
+
+The block itself differs by browser:
+
+- Chrome and Brave get one block rule per site. When a tab starts loading a blocked site, the service worker moves it to the blocked page.
+- Safari gets one redirect rule per site you allowed, which sends the visit straight to the blocked page, and one block rule per site you did not. The service worker never watches tab loads on Safari. Safari reports a tab's earlier address while the tab is moving, and moving it again on that report kept Safari busy until it stopped responding.
+
+## Known limits
+
+- Workblock stops idle drift, not a person set on getting past it. Untick today, or disable the extension, and the block stops.
+- One window, in whole hours. A window that wraps past midnight blocks nothing.
+- The alarm can lag a block by up to a minute.
+- This browser profile only.
+- During a block, service workers and cache storage for blocked sites are cleared. Cookies stay.
+- On Safari, service workers and cache storage are not cleared, the settings stay on one device, and the badge keeps Safari's own color.
+- On Safari, an open tab moves to the blocked page only on a site you let Workblock read. Without that access, a new visit shows a blank page instead. Access you allowed for one day ends, and then the site gets the blank page until you allow it again.
+- On an iPhone or iPad, Workblock blocks only in Safari, not in other browsers or in apps that show web pages. In Private Browsing it runs only if you allow it there. iOS can stop the service worker, so a block may start or end late.
 
 ## Development
 
@@ -171,7 +171,7 @@ The repository is flat.
 
 ## Contributing
 
-Report bugs and ask questions in [GitHub issues](https://github.com/arianjinx/workblock/issues). Coding agents work in it by the rules in [AGENTS.md](AGENTS.md). Several agents work in it at the same time, so know these rules first:
+Report bugs and ask questions in [GitHub issues](https://github.com/arianjinx/workblock/issues). Several coding agents work in this repository at the same time, so know these rules first:
 
 - work in your own worktree, and push to `main`.
 - end each change with `git pull --rebase && scripts/verify.sh && git push`. `scripts/verify.sh` is the gate.
