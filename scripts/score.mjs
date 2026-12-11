@@ -145,7 +145,7 @@ function permissionChecks() {
 		{ startHour: 9, endHour: 17, days: [1, 2, 3, 4, 5] },
 	);
 	const section = readme.split("### Why each permission")[1]?.split(/\n## /)[0] ?? "";
-	const listed = [...section.matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1]);
+	const listed = [...section.matchAll(/^\| `([^`]+)`\s*\|/gm)].map((match) => match[1]);
 	for (const perm of manifest) {
 		const id = `perm-${perm}`;
 		const pass = listed.includes(perm);
@@ -377,7 +377,7 @@ function styleOf(name) {
 }
 
 function ruleBlock(css, selector) {
-	const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replaceAll(", ", ",\\s*");
 	const match = css.match(new RegExp(`(?:^|\\n)[ \\t]*${escaped}[ \\t]*\\{([^}]*)\\}`));
 	return match ? match[1] : null;
 }
@@ -632,7 +632,7 @@ function safariChecks() {
 	for (const perm of manifest.permissions ?? []) need(`safari-perm-${perm}`, `manifest.permissions.${perm}`, `the ${perm} permission`, perm);
 
 	const apis = new Set();
-	for (const file of scripts) for (const match of text[file].matchAll(/chrome\.(\w+)\.(\w+)/g)) apis.add(`${match[1]}.${match[2]}`);
+	for (const file of scripts) for (const match of text[file].matchAll(/chrome\.(\w+)\s*\.(\w+)/g)) apis.add(`${match[1]}.${match[2]}`);
 	for (const api of [...apis].sort()) need(`safari-api-${api}`, `api.${api}`, `chrome.${api}`, api.split(".")[0]);
 
 	const page = "safari-web-extension://id/blocked.html";
@@ -647,10 +647,10 @@ function safariChecks() {
 	}
 	if (shapes.some((rule) => rule.action.type === "redirect")) need("safari-action-redirect", "api.declarativeNetRequest.Redirect", "the redirect action");
 
-	const readsTabUrls = scripts.some((file) => /chrome\.tabs\./.test(text[file]) && /\.url\b/.test(text[file]));
+	const readsTabUrls = scripts.some((file) => /chrome\.tabs\s*[.]/.test(text[file]) && /\.url\b/.test(text[file]));
 	if (readsTabUrls && entries["api.tabs.Tab.url"]?.host_access) {
 		const declared = [...(manifest.host_permissions ?? []), ...(manifest.optional_host_permissions ?? [])];
-		const asks = scripts.some((file) => text[file].includes("chrome.permissions.request"));
+		const asks = scripts.some((file) => /chrome\.permissions\s*\.request\b/.test(text[file]));
 		const pass = declared.length > 0 && (asks || (manifest.host_permissions ?? []).length > 0);
 		checks.push({
 			id: "safari-host-access",
