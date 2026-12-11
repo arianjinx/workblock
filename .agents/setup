@@ -67,6 +67,7 @@ dependencies() {
   bin=$(pinned_bun) || { install_bun && bin=$(pinned_bun); } || { echo "setup: could not install bun $version" >&2 && return 1; }
   export PATH="$(dirname "$bin"):$PATH"
   bun install --frozen-lockfile
+  bun run lint:code >/dev/null || echo "setup: bun run lint:code failed; fix the lint, or check that its pinned canary downloaded" >&2
 }
 
 hooks() {

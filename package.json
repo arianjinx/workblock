@@ -9,6 +9,11 @@
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
     "test": "node prune.test.mjs",
+    "lint": "bun fmt --no-script --check . && bun run lint:code && node scripts/rules.mjs",
+    "lint:code": "bun x bun@1.4.5-canary.20261122.1 lint --no-script --max-warnings 0",
+    "lint:fix": "bun x bun@1.4.5-canary.20261122.1 lint --no-script --fix",
+    "format": "bun run lint:fix && bun fmt --no-script .",
+    "gate": "scripts/verify.sh",
     "e2e": "node e2e.mjs",
     "demo": "node demo.mjs",
     "prune": "node prune.mjs",

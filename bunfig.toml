@@ -1,6 +1,12 @@
 [fmt]
 sortImports = true
 
+[lint]
+ignorePatterns = ["scripts/safari-compat.json"]
+
+[lint.globals]
+chrome = "readonly"
+
 [install]
 exact = true
 minimumReleaseAge = 259200

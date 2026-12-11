@@ -117,7 +117,7 @@ There is no build. The folder is the extension, so reload its card after an edit
 
 You need Bun and Node 22 or later. The browser test also needs Chrome for Testing, because branded Chrome 137 and later ignores `--load-extension`. On Linux, `bash .agents/setup` installs what is missing: the pinned Bun, Node, Chrome for Testing, `xvfb`, `ffmpeg`, and ImageMagick.
 
-Run the gate before every push. It installs from the lockfile offline, checks the repository's rules, parses every script, and runs `bun run test`:
+Run the gate before every push. It installs from the lockfile offline, checks formatting with `bun fmt` and lint with a pinned `bun lint` canary, checks the repository's rules, parses every script, and runs `bun run test`. `bun run format` fixes what it can:
 
 ```sh
 scripts/verify.sh
