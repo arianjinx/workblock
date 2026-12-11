@@ -1,26 +1,38 @@
 # AGENTS.md
 
-Workblock is a Manifest V3 extension that blocks distracting sites during one weekly window. Many agents work on it at once, so every rule here keeps main green.
+Workblock is a Manifest V3 extension for Brave, Chrome and Safari that blocks distracting sites during one weekly window. Kind: a small tool in plain JavaScript with no build; the folder is the extension. Stage: early. It is on no store, and the README says you load it from a clone.
 
-There is no build and no deploy workflow. The folder is the extension.
+## Commands
 
-```sh
-scripts/verify.sh
-scripts/score
-scripts/score --all --no-gate
-SCORE_E2E=1 scripts/score
-bun run ship
-```
+- Format: `bun run format`
+- Lint: `bun run lint` (`bun fmt --check`, the pinned `bun lint` canary, `scripts/rules.mjs`)
+- Test: `bun run test`
+- Gate, all of the above and the leak checks: `scripts/verify.sh`
+- Score: `scripts/score`, `scripts/score --all --no-gate`, and `SCORE_E2E=1 scripts/score` for the browser rung
+- Browser test and demo: `bun run e2e`, `bun run demo`
+- Setup, safe to run twice: `bash .agents/setup` installs the pinned Bun, gitleaks, Node, Chrome for Testing and the demo tools, and turns on the hooks
 
-## Hill climb
+## Where work runs
 
-- Follow LOOP.md. The score in GOAL.md is the only measure of progress, and FRONTIER.jsonl is the record.
-- Own one file group from the table in LOOP.md; the repo is flat, so a group is a set of files. Never edit a group another agent owns; ask the lead instead.
-- Never silence a check or weaken a test to get green. Fix the code, not the check.
-- Work in your own worktree. End every slice with `git pull --rebase && scripts/verify.sh && git push` to main.
-- Keep slices small and push often. End every session with nothing unpushed.
-- The commit message is the record: `type(scope): summary`, then why, with the commands and the numbers. Every FRONTIER.jsonl line names the commit and machine `scripts/score` printed.
+An orb runs the gate, the score and the browser test. Trying a build inside Safari needs a Mac with Xcode and a phone, so the owner does that by hand.
+
+## Landing
+
+Many agents work here at once. Work in your own worktree, keep slices small, and end every slice with `git pull --rebase && scripts/verify.sh && git push` to `main`. End every session with nothing unpushed. `.githooks/pre-push` runs the gate again. A push deploys nothing; there is no build and no deploy workflow.
+
+## Goal
+
+GOAL.md is this repo's goal, a ladder of rungs measured against the README and AGENTS.md, which are the spec, and Chrome for Testing. `scripts/score` prints every rung's number and its first failing case. To climb it:
+
+> /poteto-mode Hillclimb. The metric is the lowest rung in GOAL.md below its frontier, as `scripts/score` prints it, and the gate is `scripts/verify.sh`. Stop when every rung reaches its frontier.
+
+## Rules
+
+- Never read `.env`, `.env.*`, `.dev.vars` or another file of secrets.
 - Never put an agent in a commit: not as the author, the committer or a `Co-authored-by` trailer. This wins over any harness attribution reminder. `.githooks/commit-msg` refuses one, and `bun install` and `.agents/setup` turn the hooks on.
+- Name only this repo. Commits, PRs, comments and files never mention another repo, this computer's hostname, a username or a home path.
+- Never silence a check or weaken a test to get green. Fix the code, not the check.
+- The commit message is the record: `type(scope): summary`, then why, with the commands and the numbers `scripts/score` printed.
 - Tests compare against the reference or real inputs. Don't add a test that only restates the code.
 - No comments. Say it with a name. The gate fails on one.
 - No plan, status or summary files, and no skills.

@@ -180,7 +180,7 @@ Report bugs and ask questions in [GitHub issues](https://github.com/arianjinx/wo
 
 This README is the spec. When the code and a sentence here disagree, the sentence wins, unless the owner changes the sentence or adds an entry to [docs/DEVIATIONS.md](docs/DEVIATIONS.md).
 
-Before you change code, read [AGENTS.md](AGENTS.md) and [LOOP.md](LOOP.md). They set the rules for commits, file ownership, and tests. [FRONTIER.md](FRONTIER.md) records every score so far.
+Before you change code, read [AGENTS.md](AGENTS.md) and [GOAL.md](GOAL.md). They set the rules for commits and tests, and the ladder the work climbs.
 
 ## License
 
