@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 const root = join(import.meta.dirname, "..");
 const LINE = "//";
@@ -86,6 +86,7 @@ function kind(file, text) {
 
 const ALLOWED_MARKDOWN = new Set([
 	"AGENTS.md",
+	"CLAUDE.md",
 	"README.md",
 	"GOAL.md",
 	"LOOP.md",
@@ -94,7 +95,6 @@ const ALLOWED_MARKDOWN = new Set([
 ]);
 const BANNED_PATH = [
 	[/^docs\/.*\.md$/, "no docs; the commit message is the record"],
-	[/(^|\/)CLAUDE\.md$/, "no CLAUDE.md; AGENTS.md is the one instruction file"],
 	[/(^|\/)SKILL\.md$/, "no skills; scripts/verify.sh is the gate"],
 	[/^\.agents\/skills\//, "no skills; scripts/verify.sh is the gate"],
 	[/^\.claude\/skills\//, "no skills; scripts/verify.sh is the gate"],
@@ -194,8 +194,38 @@ function runnerPins() {
 	}
 }
 
+function claudeFiles() {
+	for (const file of files) {
+		if (!/(^|\/)CLAUDE\.md$/.test(file)) continue;
+		if (!files.includes(join(dirname(file), "AGENTS.md"))) broken.push(`${file}: no AGENTS.md beside it`);
+	}
+	for (const file of files) {
+		if (!/(^|\/)AGENTS\.md$/.test(file)) continue;
+		const claude = join(dirname(file), "CLAUDE.md");
+		const path = join(root, claude);
+		const why = `${claude}: must be a regular file holding only the line @AGENTS.md`;
+		if (!existsSync(path) || lstatSync(path).isSymbolicLink() || readFileSync(path, "utf8") !== "@AGENTS.md\n") broken.push(why);
+	}
+}
+
+function agentSetup() {
+	const setup = "bash .agents/setup";
+	const cursor = join(root, ".cursor/environment.json");
+	if (!existsSync(cursor) || JSON.parse(readFileSync(cursor, "utf8")).install !== setup) {
+		broken.push(`.cursor/environment.json: install must be "${setup}"`);
+	}
+	const claude = join(root, ".claude/settings.json");
+	const remote = '[ "$CLAUDE_CODE_REMOTE" != true ] || bash "$CLAUDE_PROJECT_DIR/.agents/setup" >&2';
+	const hooks = existsSync(claude) ? (JSON.parse(readFileSync(claude, "utf8")).hooks?.SessionStart ?? []) : [];
+	if (!hooks.some((entry) => entry.hooks?.some((hook) => hook.command === remote))) {
+		broken.push(".claude/settings.json: a SessionStart hook must run .agents/setup on a remote session");
+	}
+}
+
 exactDependencies();
 installPolicy();
+claudeFiles();
+agentSetup();
 actionPins();
 runnerPins();
 
