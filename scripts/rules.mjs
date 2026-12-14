@@ -242,6 +242,29 @@ function runnerPins() {
   }
 }
 
+function installerPins() {
+  for (const file of files) {
+    if (!/\.(sh|ya?ml)$/.test(file) && file !== ".agents/setup") continue;
+    readFileSync(join(root, file), "utf8")
+      .split("\n")
+      .forEach((line, index) => {
+        const where = `${file}:${index + 1}`;
+        if (
+          /\b(?:curl|wget)\b.*\|\s*(?:sudo\s+(?:\S+=\S+\s+|env\s+)*)?(?:ba|z)?sh\b/.test(
+            line,
+          )
+        )
+          broken.push(
+            `${where}: pipes a download into a shell; download a pinned release and check its SHA-256`,
+          );
+        if (/https?:\/\/\S*\/latest(?:[/-]|\b)/.test(line))
+          broken.push(
+            `${where}: downloads a moving "latest" URL; pin the version and its SHA-256`,
+          );
+      });
+  }
+}
+
 function claudeFiles() {
   for (const file of files) {
     if (!/(^|\/)CLAUDE\.md$/.test(file)) continue;
@@ -292,6 +315,7 @@ claudeFiles();
 agentSetup();
 actionPins();
 runnerPins();
+installerPins();
 
 if (broken.length) {
   console.log(broken.join("\n"));

@@ -21,23 +21,25 @@ fi
 
 can_sudo() { command -v sudo >/dev/null 2>&1 && sudo -n true >/dev/null 2>&1; }
 
+checked_download() {
+  local url=$1 sum=$2 out=$3
+  curl -fsSL "$url" -o "$out"
+  echo "$sum  $out" | sha256sum -c - >/dev/null 2>&1 || echo "$sum  $out" | shasum -a 256 -c - >/dev/null
+}
+
 node_runtime() {
-  local major="" arch node_arch work tarball
+  local want=24.24.0 major="" arch sum work tarball
   command -v node >/dev/null 2>&1 && major=$(node -p 'process.versions.node.split(".")[0]')
   [ -n "$major" ] && [ "$major" -ge 22 ] && return
   can_sudo || { echo "setup: Node 22 or later is missing and sudo is unavailable" >&2 && return 1; }
-  arch=$(uname -m)
-  case $arch in
-    x86_64) node_arch=x64 ;;
-    aarch64) node_arch=arm64 ;;
-    *) echo "setup: unsupported architecture $arch" >&2 && return 1 ;;
+  case $(uname -m) in
+    x86_64) arch=x64 sum=e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17 ;;
+    aarch64) arch=arm64 sum=1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31 ;;
+    *) echo "setup: no Node $want build for $(uname -m)" >&2 && return 1 ;;
   esac
   work=$(mktemp -d)
-  curl -fsSL https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt -o "$work/SHASUMS256.txt"
-  tarball=$(awk -v arch="$node_arch" '$2 ~ ("^node-v24\\..*-linux-" arch "\\.tar\\.xz$") { print $2; exit }' "$work/SHASUMS256.txt")
-  [ -n "$tarball" ] || { echo "setup: no Node 24 tarball for $node_arch" >&2 && rm -rf "$work" && return 1; }
-  curl -fsSL "https://nodejs.org/dist/latest-v24.x/$tarball" -o "$work/$tarball"
-  (cd "$work" && grep -F "  $tarball" SHASUMS256.txt | sha256sum -c -)
+  tarball="node-v$want-linux-$arch.tar.xz"
+  checked_download "https://nodejs.org/dist/v$want/$tarball" "$sum" "$work/$tarball" || { rm -rf "$work" && return 1; }
   sudo tar -xJf "$work/$tarball" -C /usr/local --strip-components=1
   rm -rf "$work"
   hash -r
@@ -55,11 +57,20 @@ pinned_bun() {
 }
 
 install_bun() {
-  if can_sudo; then
-    curl -fsSL https://bun.sh/install | sudo env BUN_INSTALL=/usr/local bash -s "bun-v$version"
-  else
-    curl -fsSL https://bun.sh/install | bash -s "bun-v$version"
-  fi
+  local os arch sum work dest=/usr/local/bin
+  os=$(uname -s | tr '[:upper:]' '[:lower:]')
+  case "$version/$os/$(uname -m)" in
+    1.4.5/linux/x86_64) arch=x64 sum=94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb ;;
+    1.4.5/linux/aarch64) arch=aarch64 sum=18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84 ;;
+    1.4.5/darwin/x86_64) arch=x64 sum=a4972e778cce4b6a194d7d289f326aa61576d71d80b7a53e9da2f3739566e5fd ;;
+    1.4.5/darwin/arm64) arch=aarch64 sum=b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10 ;;
+    *) echo "setup: no pinned SHA-256 for bun $version on $os/$(uname -m); add it from the release's SHASUMS256.txt" >&2 && return 1 ;;
+  esac
+  work=$(mktemp -d)
+  checked_download "https://github.com/oven-sh/bun/releases/download/bun-v$version/bun-$os-$arch.zip" "$sum" "$work/bun.zip" || { rm -rf "$work" && return 1; }
+  unzip -q "$work/bun.zip" -d "$work" || return 1
+  if can_sudo; then sudo install -m 755 "$work/bun-$os-$arch/bun" "$dest/bun"; else dest="$HOME/.bun/bin" && mkdir -p "$dest" && install -m 755 "$work/bun-$os-$arch/bun" "$dest/bun"; fi
+  rm -rf "$work"
 }
 
 dependencies() {
@@ -83,8 +94,7 @@ gitleaks_tool() {
     *) echo "setup: no gitleaks $want build for $os/$arch" >&2 && return 1 ;;
   esac
   work=$(mktemp -d)
-  curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v$want/gitleaks_${want}_${os}_${arch}.tar.gz" -o "$work/gitleaks.tar.gz"
-  echo "$sum  $work/gitleaks.tar.gz" | sha256sum -c - >/dev/null 2>&1 || echo "$sum  $work/gitleaks.tar.gz" | shasum -a 256 -c - >/dev/null
+  checked_download "https://github.com/gitleaks/gitleaks/releases/download/v$want/gitleaks_${want}_${os}_${arch}.tar.gz" "$sum" "$work/gitleaks.tar.gz" || { rm -rf "$work" && return 1; }
   tar -xzf "$work/gitleaks.tar.gz" -C "$work" gitleaks
   if can_sudo; then sudo install -m 755 "$work/gitleaks" "$dest/gitleaks"; else dest="$HOME/.local/bin" && mkdir -p "$dest" && install -m 755 "$work/gitleaks" "$dest/gitleaks"; fi
   rm -rf "$work"
