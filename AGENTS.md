@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Workblock is a Manifest V3 extension for Brave, Chrome and Safari that blocks distracting sites during one weekly window. Kind: a small tool in plain JavaScript with no build; the folder is the extension. Stage: early. It is on no store, and the README says you load it from a clone.
+Workblock is a Manifest V3 extension for Brave, Chrome and Safari that blocks distracting sites during one weekly window. Kind: small tool, a browser extension in plain JavaScript with no build; the folder is the extension. Stage: early. It is on no store, and the README says you load it from a clone.
 
 ## Commands
 
