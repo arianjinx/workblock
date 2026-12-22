@@ -14,11 +14,17 @@ Workblock is a Manifest V3 extension for Brave, Chrome and Safari that blocks di
 
 ## Where work runs
 
+Run `scripts/where` first and say which machine this is. Load the `arianjinx-mode` skill when this session has it.
+
 An orb runs the gate, the score and the browser test. Trying a build inside Safari needs a Mac with Xcode and a phone, so the owner does that by hand.
 
 ## Landing
 
 Many agents work here at once. Work in your own worktree, keep slices small, and end every slice with `git pull --rebase && scripts/verify.sh && git push` to `main`. End every session with nothing unpushed. `.githooks/pre-push` runs the gate again. A push deploys nothing; there is no build and no deploy workflow.
+
+## Deploys
+
+There is nothing to deploy: the extension is on no store, and the folder is loaded from a clone.
 
 ## Goal
 
