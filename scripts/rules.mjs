@@ -104,6 +104,7 @@ const ALLOWED_MARKDOWN = new Set([
   "CLAUDE.md",
   "README.md",
   "GOAL.md",
+  "LAUNCH.md",
   "docs/DEVIATIONS.md",
 ]);
 const BANNED_PATH = [

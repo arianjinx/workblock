@@ -41,6 +41,6 @@ GOAL.md is this repo's goal, a ladder of rungs measured against the README and A
 - The commit message is the record: `type(scope): summary`, then why, with the commands and the numbers `scripts/score` printed.
 - Tests compare against the reference or real inputs. Don't add a test that only restates the code.
 - No comments. Say it with a name. The gate fails on one.
-- No plan, status or summary files, and no skills.
+- No plan, status or summary files except `LAUNCH.md`, the launch record, and no skills.
 - One window of whole hours. `startHour` is inclusive, `endHour` is exclusive, and a window that wraps past midnight blocks nothing.
 - `bun run prune` and `bun run ship` read `GH_TOKEN`. Never print it. Cloud agents do not run `ship`.
