@@ -297,7 +297,7 @@ function agentSetup() {
   }
   const claude = join(root, ".claude/settings.json");
   const remote =
-    "[ \"$CLAUDE_CODE_REMOTE\" != true ] || { git -C \"$CLAUDE_PROJECT_DIR\" fetch -q --unshallow 2>/dev/null; bash \"$CLAUDE_PROJECT_DIR/.agents/setup\"; s=$?; grep '^export PATH=' \"$HOME/.bashrc\" >>\"${CLAUDE_ENV_FILE:-/dev/null}\"; exit $s; } >&2";
+    '[ "$CLAUDE_CODE_REMOTE" != true ] || { git -C "$CLAUDE_PROJECT_DIR" fetch -q --unshallow 2>/dev/null; bash "$CLAUDE_PROJECT_DIR/.agents/setup"; s=$?; grep \'^export PATH=\' "$HOME/.bashrc" >>"${CLAUDE_ENV_FILE:-/dev/null}"; exit $s; } >&2';
   const hooks = existsSync(claude)
     ? (JSON.parse(readFileSync(claude, "utf8")).hooks?.SessionStart ?? [])
     : [];
