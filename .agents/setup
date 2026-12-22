@@ -133,12 +133,26 @@ demo_tools() {
   command -v magick >/dev/null 2>&1 || { echo "setup: the imagemagick package has no magick command, so bun run demo needs ImageMagick 7" >&2 && return 1; }
 }
 
+shell_path() {
+  [ "$(uname -s)" = Linux ] || return 0
+  local rc="$HOME/.bashrc" dir line
+  dir=$(dirname "$(pinned_bun)")
+  if [ "$dir" = "$HOME/.bun/bin" ]; then dir='$HOME/.bun/bin'; fi
+  line="export PATH=\"$dir:\$HOME/.local/bin:\$PATH\""
+  [ -f "$rc" ] || : > "$rc"
+  if grep -q '^case \$- in' "$rc"; then
+    sed -i '/^case \$- in/,/^esac/d' "$rc"
+  fi
+  grep -Fqx "$line" "$rc" || printf '\n%s\n' "$line" >> "$rc"
+}
+
 chrome_or_warn() {
   chrome || echo "setup: no Chrome for Testing yet, so bun run e2e needs a Chromium path" >&2
 }
 
 export PATH="/usr/local/bin:$PATH"
 step "bun $version and dependencies" dependencies
+[ "$(uname -s)" != Linux ] || step 'shell PATH' shell_path
 step 'git hooks' hooks
 step 'gitleaks' gitleaks_tool
 step 'node 22 or later' node_runtime
