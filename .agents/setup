@@ -60,10 +60,10 @@ install_bun() {
   local os arch sum work dest=/usr/local/bin
   os=$(uname -s | tr '[:upper:]' '[:lower:]')
   case "$version/$os/$(uname -m)" in
-    1.4.5/linux/x86_64) arch=x64 sum=94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb ;;
-    1.4.5/linux/aarch64) arch=aarch64 sum=18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84 ;;
-    1.4.5/darwin/x86_64) arch=x64 sum=a4972e778cce4b6a194d7d289f326aa61576d71d80b7a53e9da2f3739566e5fd ;;
-    1.4.5/darwin/arm64) arch=aarch64 sum=b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10 ;;
+    1.5.0/linux/x86_64) arch=x64 sum=a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e ;;
+    1.5.0/linux/aarch64) arch=aarch64 sum=24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159 ;;
+    1.5.0/darwin/x86_64) arch=x64 sum=02fc11bf84ae4fc0ff8b63e744f4e25599a277109e144f65b0e2f491bc9e29d5 ;;
+    1.5.0/darwin/arm64) arch=aarch64 sum=f194c2c97c18cf3b1e55b5be86bcc6f31d8fb614e196da266986df44027e6e67 ;;
     *) echo "setup: no pinned SHA-256 for bun $version on $os/$(uname -m); add it from the release's SHASUMS256.txt" >&2 && return 1 ;;
   esac
   work=$(mktemp -d)
@@ -78,7 +78,7 @@ dependencies() {
   bin=$(pinned_bun) || { install_bun && bin=$(pinned_bun); } || { echo "setup: could not install bun $version" >&2 && return 1; }
   export PATH="$(dirname "$bin"):$PATH"
   bun install --frozen-lockfile
-  bun run lint:code >/dev/null || echo "setup: bun run lint:code failed; fix the lint, or check that its pinned canary downloaded" >&2
+  bun run lint:code >/dev/null || echo "setup: bun run lint:code failed; fix the lint" >&2
 }
 
 gitleaks_tool() {
