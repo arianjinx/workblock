@@ -174,7 +174,7 @@ The repository is flat.
 Report bugs and ask questions in [GitHub issues](https://github.com/arianjinx/workblock/issues). Several coding agents work in this repository at the same time, so know these rules first:
 
 - work in your own worktree, and push to `main`.
-- end each change with `git pull --rebase && scripts/verify.sh && git push`. `scripts/verify.sh` is the gate.
+- end each change with `git pull --rebase && git push` (the pre-push hook runs the gate). `scripts/verify.sh` is the gate.
 - write commit messages as `type(scope): summary`, then why, with the commands and the numbers.
 - only the owner changes a promise in this README or an expected value in `scripts/`.
 

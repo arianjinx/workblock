@@ -20,7 +20,7 @@ An orb runs the gate, the score and the browser test. Trying a build inside Safa
 
 ## Landing
 
-Many agents work here at once. Work in your own worktree, keep slices small, and end every slice with `git pull --rebase && scripts/verify.sh && git push` to `main`. End every session with nothing unpushed. `.githooks/pre-push` runs the gate again. A push deploys nothing; there is no build and no deploy workflow.
+Many agents work here at once. Work in your own worktree, keep slices small, and end every slice with `git pull --rebase && git push` to `main`. End every session with nothing unpushed. `.githooks/pre-push` runs the gate, so do not run it by hand first. A push deploys nothing; there is no build and no deploy workflow.
 
 ## Deploys
 
