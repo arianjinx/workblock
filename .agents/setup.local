@@ -1,0 +1,21 @@
+step 'lint' bun run lint:code >/dev/null || echo "setup: bun run lint:code failed; fix the lint" >&2
+step 'node 22 or later' need_node '>=22'
+
+if [ "$os" = linux ] && ! command -v xvfb-run >/dev/null; then step 'xvfb' apt_install xvfb xauth; fi
+
+chrome() {
+  local browsers="$HOME/.cache/workblock/browsers" path userns=/proc/sys/kernel/apparmor_restrict_unprivileged_userns
+  path=$(bun x @puppeteer/browsers@3.2.4 install chrome@stable --path "$browsers" --format '{{path}}' | tail -n1) || return 1
+  "$path" --version >/dev/null 2>&1 ||
+    as_root env "PATH=$PATH" bun x @puppeteer/browsers@3.2.4 install chrome@stable --path "$browsers" --install-deps >/dev/null || return 1
+  "$path" --version || return 1
+  [ "$(cat "$userns" 2>/dev/null)" != 1 ] || as_root sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+}
+step 'chrome for testing' chrome || echo "setup: no Chrome for Testing yet, so bun run e2e needs a Chromium path" >&2
+
+demo_tools() {
+  need ffmpeg || return 1
+  need magick imagemagick || return 1
+  command -v magick >/dev/null
+}
+step 'ffmpeg and imagemagick for demo' demo_tools || echo "setup: bun run demo needs ffmpeg and ImageMagick 7" >&2
