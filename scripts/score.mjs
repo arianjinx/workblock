@@ -39,11 +39,10 @@ function keep(checks, dropped) {
 }
 
 function summarize(checks, extra = {}) {
-  const live = checks;
-  const fails = live.filter((check) => !check.pass);
+  const fails = checks.filter((check) => !check.pass);
   const body = {
-    pass: live.length - fails.length,
-    total: live.length,
+    pass: checks.length - fails.length,
+    total: checks.length,
     first_fail: fails[0]?.detail ?? "",
     ...extra,
   };
@@ -554,9 +553,7 @@ function pxList(value) {
 function padY(value) {
   const parts = pxList(value ?? "0px");
   if (!parts) return null;
-  if (parts.length === 1) return parts[0] * 2;
-  if (parts.length === 2) return parts[0] * 2;
-  if (parts.length === 3) return parts[0] + parts[2];
+  if (parts.length <= 2) return parts[0] * 2;
   return parts[0] + parts[2];
 }
 
