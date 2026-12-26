@@ -45,7 +45,7 @@ export function plan(s) {
   return actions;
 }
 
-export const run = (cmd, opts = {}) => {
+const run = (cmd, opts = {}) => {
   const p = spawnSync(cmd[0], cmd.slice(1), { encoding: "utf8", ...opts });
   return {
     ok: p.status === 0,
@@ -122,7 +122,7 @@ function worktreesInUse(worktrees) {
   );
 }
 
-export function read() {
+function read() {
   git("fetch", "--prune", "--quiet", "origin");
   git("worktree", "prune");
   const pulls = ghApi(

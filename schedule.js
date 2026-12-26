@@ -51,7 +51,7 @@ export function hostMatches(url, sites) {
 
 const escapeForRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-export const siteUrlPattern = (site) =>
+const siteUrlPattern = (site) =>
   `^https?://([^:/]+\\.)?${escapeForRegex(site.toLowerCase())}[:/].*`;
 
 export function buildRedirectRules(sites, page, redirected) {
